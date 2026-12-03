@@ -7,6 +7,7 @@ El coordinador, los workers, el cliente y el dashboard usan Python 3.11. Los wor
 Desde la raíz del repositorio, con Docker Desktop iniciado, ejecuta en PowerShell:
 
 ```powershell
+$env:COORDINATOR_BIND_IP = '127.0.0.1'
 docker compose up -d --build --scale worker=2 --wait
 docker compose ps
 Get-Content -Raw scripts/smoke.py | docker compose exec -T worker python - distributed
@@ -24,6 +25,54 @@ docker compose down
 ```
 
 Si necesitas crear datos de demostración en una carpeta vacía, ejecuta `python scripts/prepare_data.py --mock --output data/processed` con las dependencias del worker. Para usar nuScenes-mini instala también `scripts/requirements-nuscenes.txt` y ejecuta `python scripts/prepare_data.py --nuscenes-dir <ruta>`.
+
+## Coordinador y workers en PCs distintas por NetBird
+
+Usa la misma revisión del proyecto y Docker Desktop en las cuatro PCs. Configura el archivo local `.env` en la raíz de cada equipo con la IP real de NetBird del coordinador y su puerto publicado. El archivo está ignorado por Git.
+
+```dotenv
+COORDINATOR_HOST=100.90.80.10
+COORDINATOR_PORT=50051
+```
+
+En la PC del coordinador, permite ese puerto TCP para los peers worker. El dashboard queda disponible en `http://127.0.0.1:8080` en esa PC.
+
+```powershell
+docker compose stop worker
+docker compose up -d --build --wait coordinator dashboard
+```
+
+Cada PC worker debe tener su propia descarga de nuScenes-mini. Por defecto se monta `data/v1.0-mini`, que debe contener `samples/` y `v1.0-mini/` con los JSON. Si la descarga está en otro directorio, agrega `NUSCENES_DIR` con su ruta al `.env` de esa PC.
+
+En **una PC worker de referencia**, desde la raíz del proyecto y con los workers locales detenidos, genera los datos y anota el valor que sale después de `DATA_VERSION=`.
+
+```powershell
+docker compose -f compose.workers.yml run --build --rm prepare-data
+```
+
+Agrega `DATA_VERSION=<valor completo impreso por el preparador>` al `.env` de **cada PC worker**, incluida la de referencia. Comprueba el puerto e inicia los workers. Si necesitas sustituir la configuración para una ejecución, puedes pasar `-Coordinator` y `-DataVersion`.
+
+```powershell
+$ip = '100.90.80.10'
+Test-NetConnection $ip -Port 50051
+./scripts/start_workers.ps1
+```
+
+Para varios workers en una misma PC, añade `-Workers 2` o la cantidad que corresponda. Todos leen el mismo `data/processed` en modo de solo lectura. La preparación usa un contenedor temporal con acceso de escritura a esa carpeta y de solo lectura a los datos originales. El manifiesto guarda la huella de las fuentes, las versiones de las dependencias, la partición por escena, las categorías y el SHA-256 de cada salida. Si todo coincide, reutiliza los archivos. Si debe reconstruirlos, publica los archivos preparados solo después de comprobar la versión de referencia. Si ya hay workers activos y la salida necesita regenerarse, el comando falla. Detén los workers con `docker compose -f compose.workers.yml stop worker` antes de regenerar.
+
+El valor por defecto agrupa las etiquetas en vehículo, peatón y otros. Para usar las categorías originales, añade `--all-classes` al comando de preparación de referencia y `-AllClasses` a los comandos de arranque en todas las PCs. Ese modo produce una versión distinta.
+
+Antes de enviar entrenamientos, comprueba que el comando de arranque terminó correctamente con **la misma versión en cada PC** y que todos los workers esperados aparecen en el dashboard. Desde la raíz del proyecto en la PC coordinadora, usa esa versión en el cliente Docker.
+
+```powershell
+$version = 'PEGA_AQUÍ_LA_DATA_VERSION_COMPLETA'
+$job = docker compose run --rm client submit linear_regression --data-version $version --seed 42 | ConvertFrom-Json
+docker compose run --rm client status $job.job_id
+```
+
+La regresión lineal usa Ridge por defecto. El cliente temporal usa el perfil `tools` y se conecta por gRPC a `coordinator:50051` en la red de Compose. En el dashboard, busca el `job_id` en **Trabajos** y comprueba que aparezca como `COMPLETED`. Compara el `worker_id` devuelto por `status` con la columna **Nodo** de la tabla **Workers**. Cambia la semilla si ya enviaste esa configuración y quieres forzar una ejecución nueva.
+
+Con volúmenes de checkpoints locales, los modelos quedan en la PC que ejecutó cada trabajo. La prueba distribuida de la sección anterior espera encontrar los modelos desde el contenedor desde el que se invoca y sirve para el clúster en una sola PC.
 
 ## Cliente Python
 

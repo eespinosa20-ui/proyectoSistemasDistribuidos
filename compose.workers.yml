@@ -1,0 +1,31 @@
+services:
+  prepare-data:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+      target: prepare
+    volumes:
+      - ${NUSCENES_DIR:-./data/v1.0-mini}:/dataset:ro
+      - ./data/processed:/shared/data
+
+  worker:
+    image: training-worker:phase1
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+      target: worker
+    environment:
+      COORDINATOR: "${COORDINATOR:-${COORDINATOR_HOST:-coordinator}:${COORDINATOR_PORT:-50051}}"
+    restart: on-failure
+    volumes:
+      - ./data/processed:/shared/data:ro
+      - checkpoints:/shared/checkpoints
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+
+volumes:
+  checkpoints:
