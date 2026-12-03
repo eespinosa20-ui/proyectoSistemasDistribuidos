@@ -1,5 +1,6 @@
 import argparse
 import csv
+import json
 from pathlib import Path
 
 import numpy as np
@@ -78,8 +79,17 @@ def main():
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument("--mock", action="store_true")
     modes.add_argument("--nuscenes-dir", type=Path)
+    parser.add_argument("--all-classes", action="store_true",
+                        help="Keep the original nuScenes-mini categories")
     parser.add_argument("--output", type=Path, default=Path("data/processed"))
     args = parser.parse_args()
+    if args.all_classes and not args.nuscenes_dir:
+        parser.error("--all-classes requires --nuscenes-dir")
+    classes = None
+    if args.all_classes:
+        categories = args.nuscenes_dir / "v1.0-mini" / "category.json"
+        classes = {item["name"]: index for index, item in
+                   enumerate(json.loads(categories.read_text(encoding="utf-8")))}
     args.output.mkdir(parents=True, exist_ok=True)
     images, labels = [], []
     with (args.output / "objetos.csv").open("w", newline="", encoding="utf-8") as output:
@@ -89,8 +99,13 @@ def main():
             writer.writerow(row)
             for image, label in crops:
                 images.append(image)
-                labels.append((row[0], row[1], label))
+                labels.append((row[0], row[1], classes[row[2]] if classes is not None else label))
     np.save(args.output / "recortes.npy", np.asarray(images, dtype=np.uint8).reshape(-1, 64, 64, 3))
+    class_path = args.output / "classes.json"
+    if classes is None:
+        class_path.unlink(missing_ok=True)
+    else:
+        class_path.write_text(json.dumps(list(classes), indent=2) + "\n", encoding="utf-8")
     dtype = [("scene_token", "U32"), ("split", "U5"), ("label", "i8")]
     np.save(args.output / "recortes_labels.npy", np.asarray(labels, dtype=dtype))
 

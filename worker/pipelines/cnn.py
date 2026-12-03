@@ -1,3 +1,5 @@
+import json
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -9,10 +11,13 @@ from torch.nn.functional import interpolate
 from .common import seed_all, train
 
 
-def score(y, logits):
+def score(y, logits, classes=None):
     predictions = logits.argmax(dim=1)
-    return {"accuracy": float(accuracy_score(y, predictions)),
-            "confusion_matrix": confusion_matrix(y, predictions, labels=[0, 1, 2]).tolist()}
+    metrics = {"accuracy": float(accuracy_score(y, predictions)),
+               "confusion_matrix": confusion_matrix(y, predictions, labels=range(logits.shape[1])).tolist()}
+    if classes is not None:
+        metrics["classes"] = classes
+    return metrics
 
 
 def run(config, data_dir, checkpoint_dir, progress_callback):
@@ -23,6 +28,9 @@ def run(config, data_dir, checkpoint_dir, progress_callback):
     if min(size, filters, count) < 1:
         raise ValueError("CNN dimensions must be positive")
     root = Path(data_dir)
+    class_path = root / "classes.json"
+    classes = json.loads(class_path.read_text(encoding="utf-8")) if class_path.is_file() else None
+    num_classes = len(classes) if classes is not None else 3
     images = np.load(root / "recortes.npy", mmap_mode="r")
     labels = np.load(root / "recortes_labels.npy")
     data = {}
@@ -36,5 +44,6 @@ def run(config, data_dir, checkpoint_dir, progress_callback):
         layers.extend((nn.Conv2d(channels, filters, 3, padding=1), nn.ReLU(),
                        nn.MaxPool2d(2, ceil_mode=True)))
         channels = filters
-    model = nn.Sequential(*layers, nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(channels, 3))
-    return train(config, checkpoint_dir, model, data, nn.CrossEntropyLoss(), score, progress_callback)
+    model = nn.Sequential(*layers, nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(channels, num_classes))
+    return train(config, checkpoint_dir, model, data, nn.CrossEntropyLoss(),
+                 partial(score, classes=classes), progress_callback)

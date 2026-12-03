@@ -7,3 +7,7 @@ COPY scripts/prepare_data.py /app/prepare_data.py
 COPY worker/ /app/
 HEALTHCHECK --interval=5s CMD ["python", "health.py"]
 CMD ["python", "main.py"]
+
+# pip install nuscenes-devkit
+#python -m pip install --upgrade pip setuptools wheel
+#python=3.10 pip -y

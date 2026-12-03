@@ -1,0 +1,11 @@
+﻿Clase real,human.pedestrian.adult,human.pedestrian.child,vehicle.car,vehicle.motorcycle,vehicle.bicycle,vehicle.bus.rigid,vehicle.truck,movable_object.trafficcone,movable_object.pushable_pullable,static_object.bicycle_rack,Otras predicciones
+human.pedestrian.adult,434,0,781,0,0,0,0,55,0,0,157
+human.pedestrian.child,9,0,40,0,0,0,0,1,0,0,5
+vehicle.car,55,0,1563,0,0,0,0,6,0,0,75
+vehicle.motorcycle,15,0,112,0,0,0,0,4,0,0,22
+vehicle.bicycle,3,0,32,0,0,0,0,0,0,0,1
+vehicle.bus.rigid,2,0,100,0,0,0,0,0,0,0,4
+vehicle.truck,0,0,45,0,0,0,0,0,0,0,0
+movable_object.trafficcone,10,0,8,0,0,0,0,28,0,0,1
+movable_object.pushable_pullable,0,0,19,0,0,0,0,0,0,0,2
+static_object.bicycle_rack,4,0,44,0,0,0,0,0,0,0,0
