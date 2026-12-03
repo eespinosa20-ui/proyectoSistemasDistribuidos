@@ -1,0 +1,24 @@
+﻿clase_real / clase_predicha,human.pedestrian.adult,human.pedestrian.child,human.pedestrian.wheelchair,human.pedestrian.stroller,human.pedestrian.personal_mobility,human.pedestrian.police_officer,human.pedestrian.construction_worker,animal,vehicle.car,vehicle.motorcycle,vehicle.bicycle,vehicle.bus.bendy,vehicle.bus.rigid,vehicle.truck,vehicle.construction,vehicle.emergency.ambulance,vehicle.emergency.police,vehicle.trailer,movable_object.barrier,movable_object.trafficcone,movable_object.pushable_pullable,movable_object.debris,static_object.bicycle_rack
+human.pedestrian.adult,434,0,0,0,0,0,0,0,781,0,0,0,0,0,36,0,0,0,121,55,0,0,0
+human.pedestrian.child,9,0,0,0,0,0,0,0,40,0,0,0,0,0,0,0,0,0,5,1,0,0,0
+human.pedestrian.wheelchair,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+human.pedestrian.stroller,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+human.pedestrian.personal_mobility,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+human.pedestrian.police_officer,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+human.pedestrian.construction_worker,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+animal,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+vehicle.car,55,0,0,0,0,0,0,0,1563,0,0,0,0,0,20,0,0,0,55,6,0,0,0
+vehicle.motorcycle,15,0,0,0,0,0,0,0,112,0,0,0,0,0,7,0,0,0,15,4,0,0,0
+vehicle.bicycle,3,0,0,0,0,0,0,0,32,0,0,0,0,0,0,0,0,0,1,0,0,0,0
+vehicle.bus.bendy,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+vehicle.bus.rigid,2,0,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,4,0,0,0,0
+vehicle.truck,0,0,0,0,0,0,0,0,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+vehicle.construction,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+vehicle.emergency.ambulance,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+vehicle.emergency.police,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+vehicle.trailer,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+movable_object.barrier,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+movable_object.trafficcone,10,0,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,1,28,0,0,0
+movable_object.pushable_pullable,0,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0,0,0,2,0,0,0,0
+movable_object.debris,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+static_object.bicycle_rack,4,0,0,0,0,0,0,0,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0

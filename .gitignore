@@ -4,3 +4,12 @@ __pycache__/
 data/processed/
 shared/
 .phase1-tools/
+
+/data/
+
+# Resultados temporales de pruebas
+.smoke-run/
+
+# Archivos grandes de datasets
+*.npy
+*.npz
