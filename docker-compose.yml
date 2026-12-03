@@ -9,7 +9,7 @@ services:
     volumes:
       - queue:/state
     ports:
-      - "127.0.0.1:50051:50051"
+      - "${COORDINATOR_BIND_IP:-${COORDINATOR_HOST:-100.90.80.10}}:${COORDINATOR_PORT:-50051}:50051"
     healthcheck:
       test: ["CMD", "python", "main.py", "health"]
       interval: 5s
@@ -39,6 +39,17 @@ services:
         limits:
           cpus: "2.0"
           memory: 4G
+
+  client:
+    image: training-coordinator:phase1
+    profiles: [tools]
+    environment:
+      COORDINATOR: coordinator:50051
+    volumes:
+      - ./client:/client:ro
+    entrypoint: ["python", "/client/cli.py"]
+    healthcheck:
+      disable: true
 
   dashboard:
     image: training-dashboard:phase1
