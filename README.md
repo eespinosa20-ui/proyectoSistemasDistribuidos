@@ -96,6 +96,22 @@ python client/cli.py benchmark --baseline --distributed --seed 73 --data data/pr
 
 También puedes ejecutar los modos por separado usando el mismo `--output`, `--seed` y `--data-version`. El CLI guarda los tiempos y métricas en `benchmark.json` y `benchmark.csv`. Calcula la reducción porcentual cuando ambas mediciones son comparables. Para repetir la medición distribuida, usa una semilla nueva en ambos modos. Si se reutilizan resultados o hay trabajos fallidos, se guardan las métricas y los tiempos, y el porcentaje queda vacío.
 
+## Bitácora automática de experimentos
+
+En la PC coordinadora, inicia o actualiza el coordinador y el dashboard.
+
+```powershell
+docker compose up -d --build --wait coordinator dashboard
+```
+
+Abre `docs/bitacora-experimentos.md`. Envía un entrenamiento o grid search por el flujo normal del cliente y busca el `job_id` impreso en la terminal. El coordinador actualiza el Markdown al aceptar el envío y al cambiar los estados. Si repites el mismo envío, el grupo conserva su ID y registra la reutilización. El benchmark distribuido agrupa sus 34 configuraciones como conjunto de referencia. Las demás ejecuciones se registran sin clasificarlas como experimentos propios académicos.
+
+La cola persistente conserva los trabajos y sus grupos. Si el Markdown no se puede escribir, el coordinador mantiene el entrenamiento en marcha y reintenta la exportación. Al reiniciar, reconstruye el informe a partir de la cola. Si hay un `docs/nuscenes-manifest.json` que coincide con la `DATA_VERSION`, la bitácora también muestra sus particiones y categorías.
+
+La duración del intento se mide en el worker durante el pipeline. El tiempo total incluye la cola y las reasignaciones. Los intentos interrumpidos sin medición y los resultados históricos sin duración aparecen como **No registrada**. El borrador compara únicamente resultados observados y etiqueta como retrospectiva cualquier hipótesis inferida tras una ejecución.
+
+Los registros y las conclusiones guardados con el flujo manual anterior se conservan. Su comando `experiment export` escribe en `docs/bitacora-experimentos-manual.md`, separado del informe automático.
+
 ## Regenerar stubs
 
 Requiere Python 3.11 y un shell POSIX. El script genera los stubs Python desde `proto/training.proto` y los copia a los cuatro componentes.

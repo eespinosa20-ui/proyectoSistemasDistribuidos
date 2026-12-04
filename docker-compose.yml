@@ -6,8 +6,10 @@ services:
       dockerfile: coordinator/Dockerfile
     environment:
       QUEUE_PATH: /state/queue.json
+      EXPERIMENT_DOCS: /docs
     volumes:
       - queue:/state
+      - ./docs:/docs
     ports:
       - "${COORDINATOR_BIND_IP:-${COORDINATOR_HOST:-100.90.80.10}}:${COORDINATOR_PORT:-50051}:50051"
     healthcheck:
@@ -45,8 +47,10 @@ services:
     profiles: [tools]
     environment:
       COORDINATOR: coordinator:50051
+      EXPERIMENT_DOCS: /docs
     volumes:
       - ./client:/client:ro
+      - ./docs:/docs
     entrypoint: ["python", "/client/cli.py"]
     healthcheck:
       disable: true

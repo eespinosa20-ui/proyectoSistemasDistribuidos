@@ -52,13 +52,20 @@ class CoordinatorTest(unittest.TestCase):
             "hyperparameters": {"alpha": 0.1}, "seed": 42,
         }, sort_keys=True).encode()).hexdigest()
         self.assertEqual({job.job_id for job in jobs}, {expected})
+        self.assertEqual(sum(not job.reused for job in jobs), 1)
         self.assertEqual(len(self.coordinator.jobs), 1)
         assignment = self.pull("first")
         self.assertEqual(self.pull("first"), assignment)
-        self.stub.CompleteJob(self.update(assignment), timeout=2)
+        measured = self.update(assignment)
+        measured.duration_ms = 12
+        self.stub.CompleteJob(measured, timeout=2)
         self.stub.CompleteJob(self.update(assignment), timeout=2)
         completed = self.stub.SubmitJob(self.config, timeout=2)
         self.assertEqual(completed.state, pb.COMPLETED)
+        self.assertTrue(completed.reused)
+        self.assertTrue(completed.HasField("total_duration_ms"))
+        self.assertEqual(completed.execution_attempts[0].duration_ms, 12)
+        completed.ClearField("reused")
         self.assertEqual(main.Coordinator(self.path).jobs[expected], completed)
 
     def test_invalid_model(self):
@@ -76,6 +83,9 @@ class CoordinatorTest(unittest.TestCase):
         self.assertTrue(self.coordinator.workers["first"].alive)
         self.assertEqual(next_job.job_id, assignment.job_id)
         self.assertEqual(next_job.attempt, 2)
+        self.assertEqual(next_job.execution_attempts[0].state, pb.REASSIGNED)
+        self.assertEqual(next_job.execution_attempts[0].worker_id, "first")
+        self.assertFalse(next_job.execution_attempts[0].HasField("duration_ms"))
         self.assertEqual(self.coordinator.reassignments, 1)
         self.assert_rpc_code(grpc.StatusCode.FAILED_PRECONDITION, self.stub.CompleteJob,
                              self.update(assignment))
@@ -101,6 +111,7 @@ class CoordinatorTest(unittest.TestCase):
         }]), encoding="utf-8")
         recovered = main.Coordinator(self.path)
         self.assertEqual(recovered.jobs["legacy-id"].state, pb.PENDING)
+        self.assertFalse(recovered.jobs["legacy-id"].HasField("total_duration_ms"))
         self.assertEqual(recovered.reassignments, 1)
         self.assertEqual(recovered.submit([self.config], None)[0].job_id, "legacy-id")
         self.assertEqual(main.Coordinator(self.path).reassignments, 1)
@@ -111,6 +122,22 @@ class CoordinatorTest(unittest.TestCase):
         self.assertEqual(len(jobs), 3)
         self.assertEqual(jobs[0].job_id, jobs[1].job_id)
         self.assertEqual(len(self.coordinator.jobs), 2)
+        self.stub.SubmitGridSearch(grid, timeout=2)
+        saved = main.Coordinator(self.path)
+        self.assertEqual(len(saved.experiments), 1)
+        entry, = saved.experiments.values()
+        self.assertEqual(entry["kind"], "grid")
+        self.assertEqual(len(entry["jobs"]), 2)
+        self.assertEqual(entry["jobs"][jobs[0].job_id], {"reused": False, "reuse_count": 3})
+
+    def test_reference_submissions_share_one_experiment(self):
+        metadata = (("x-training-reference", "34"),)
+        first = self.stub.SubmitJob(self.config, metadata=metadata, timeout=2)
+        self.config.hyperparameters["alpha"] = "1"
+        second = self.stub.SubmitJob(self.config, metadata=metadata, timeout=2)
+        entry, = self.coordinator.experiments.values()
+        self.assertEqual(entry["kind"], "reference")
+        self.assertEqual(set(entry["jobs"]), {first.job_id, second.job_id})
 
 
 if __name__ == "__main__":

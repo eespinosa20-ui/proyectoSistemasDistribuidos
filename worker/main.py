@@ -68,6 +68,7 @@ def execute():
             samples = 0
 
         hook = torch.nn.modules.module.register_module_forward_hook(record_loss)
+        started = time.monotonic_ns()
         try:
             result = pipelines[job.config.model_type].run(config, DATA, CHECKPOINTS, progress)
             update = pb.Update(**assignment, metrics_json=json.dumps(result["metrics"]),
@@ -79,6 +80,7 @@ def execute():
             update = pb.Update(**assignment, error=f"{type(error).__name__}: {error}")
         finally:
             hook.remove()
+        update.duration_ms = (time.monotonic_ns() - started) // 1_000_000
         retry(stub.CompleteJob, update)
 
 

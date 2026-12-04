@@ -1,0 +1,30 @@
+
+{
+  "experiment_id": "EXP-001",
+  "name": "Efecto de la regularizacion en Ridge",
+  "hypothesis": "Ridge con alpha=1.0 obtendra un RMSE de validacion menor que Ridge con alpha=0.1, manteniendo constantes los datos y la semilla.",
+  "data_version": "nuscenes-mini-ce094cf8e7333066f3087cf9cf4b8a9fa5cddbee35fd9d188d25e0c486479732",
+  "seed": 42,
+  "jobs": [
+    {
+      "model": "linear_regression",
+      "params": {
+        "variant": "ridge"
+      },
+      "grid": {
+        "alpha": [0.1, 1.0]
+      }
+    }
+  ],
+  "comparison": {
+    "metric": "rmse",
+    "split": "val",
+    "direction": "lower",
+    "baseline": {
+      "alpha": 0.1
+    },
+    "candidate": {
+      "alpha": 1.0
+    }
+  }
+}
