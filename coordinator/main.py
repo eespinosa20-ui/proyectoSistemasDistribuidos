@@ -63,6 +63,8 @@ class Coordinator(rpc.TrainingServicer):
         records = saved if legacy else saved["jobs"]
         jobs = [ParseDict(record, pb.Job()) for record in records]
         self.jobs = {job.job_id: job for job in jobs}
+        self.experiments = {} if legacy else saved.get("experiments", {})
+        self.report_revision = 0
         self.identities = {identify(job.config): job.job_id for job in jobs}
         self.reassignments = (
             sum(max(0, job.attempt - 1) + int(job.state == pb.REASSIGNED) for job in jobs)
@@ -82,6 +84,11 @@ class Coordinator(rpc.TrainingServicer):
         clone.epoch = 0
         clone.progress = 0
         clone.metrics_json = ""
+        if clone.execution_attempts:
+            clone.execution_attempts[-1].state = pb.REASSIGNED
+        elif job.attempt:
+            clone.execution_attempts.add(number=job.attempt, worker_id=job.worker_id,
+                                         state=pb.REASSIGNED)
         return clone
 
     def emit(self, event):
@@ -92,16 +99,21 @@ class Coordinator(rpc.TrainingServicer):
                 overflow.set()
                 del self.listeners[listener]
 
-    def commit(self, changes, reassigned=0, context=None):
+    def commit(self, changes, reassigned=0, context=None, submission=None):
         jobs = self.jobs.copy()
         jobs.update((job.job_id, job) for job in changes)
         count = self.reassignments + reassigned
+        experiments = self.experiments
+        if submission is not None:
+            experiment_id, experiment = submission
+            experiments = {**experiments, experiment_id: experiment}
         temporary = self.path.with_name(self.path.name + ".tmp")
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with temporary.open("w", encoding="utf-8") as file:
                 json.dump({"jobs": [MessageToDict(job, preserving_proto_field_name=True)
-                                     for job in jobs.values()], "reassignments": count}, file)
+                                     for job in jobs.values()], "reassignments": count,
+                           "experiments": experiments}, file)
                 file.flush()
                 os.fsync(file.fileno())
             os.replace(temporary, self.path)
@@ -110,14 +122,18 @@ class Coordinator(rpc.TrainingServicer):
                 logging.exception("Could not persist queue")
                 context.abort(grpc.StatusCode.INTERNAL, "could not persist queue")
             raise
+        if submission or any(job.job_id not in self.jobs or job.state != self.jobs[job.job_id].state
+                             for job in changes):
+            self.report_revision += 1
         self.jobs = jobs
+        self.experiments = experiments
         self.reassignments = count
         for job in changes:
             self.emit(pb.Event(kind="job", job=job, worker_id=job.worker_id))
         if reassigned:
             self.emit(pb.Event(kind=f"reassignments:{count}"))
 
-    def submit(self, configs, context):
+    def submit(self, configs, context, kind="single"):
         try:
             identified = [(identify(config), config) for config in configs]
         except ValueError as error:
@@ -126,17 +142,37 @@ class Coordinator(rpc.TrainingServicer):
             changes = {}
             result = []
             for identity, config in identified:
-                existing = self.jobs.get(self.identities.get(identity))
-                if existing is None:
-                    existing = changes.setdefault(identity, pb.Job(job_id=identity, config=config))
-                result.append(existing)
-            if changes:
-                self.commit(list(changes.values()), context=context)
+                job = self.jobs.get(self.identities.get(identity)) or changes.get(identity)
+                reused = job is not None
+                if job is None:
+                    job = changes[identity] = pb.Job(job_id=identity, config=config,
+                                                     submitted_unix_ms=time.time_ns() // 1_000_000)
+                response = pb.Job()
+                response.CopyFrom(job)
+                response.reused = reused
+                result.append(response)
+            if result:
+                if kind == "reference":
+                    config = result[0].config
+                    identity = [kind, config.data_version, config.seed]
+                else:
+                    identity = [kind, *sorted({job.job_id for job in result})]
+                experiment_id = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+                previous = self.experiments.get(experiment_id, {"jobs": {}})
+                associations = previous["jobs"].copy()
+                for job in result:
+                    first = associations.get(job.job_id, {"reused": job.reused, "reuse_count": 0})
+                    associations[job.job_id] = {
+                        "reused": first["reused"], "reuse_count": first["reuse_count"] + int(job.reused),
+                    }
+                submission = (experiment_id, {"kind": kind, "jobs": associations})
+                self.commit(list(changes.values()), context=context, submission=submission)
                 self.identities.update((identity, job.job_id) for identity, job in changes.items())
             return result
 
     def SubmitJob(self, request, context):
-        return self.submit([request], context)[0]
+        kind = "reference" if ("x-training-reference", "34") in context.invocation_metadata() else "single"
+        return self.submit([request], context, kind)[0]
 
     def SubmitGridSearch(self, request, context):
         try:
@@ -155,7 +191,7 @@ class Coordinator(rpc.TrainingServicer):
             config.CopyFrom(request.base)
             config.hyperparameters.update(zip(names, combination))
             configs.append(config)
-        return pb.Jobs(jobs=self.submit(configs, context))
+        return pb.Jobs(jobs=self.submit(configs, context, "grid"))
 
     def GetJobStatus(self, request, context):
         with self.lock:
@@ -208,6 +244,8 @@ class Coordinator(rpc.TrainingServicer):
                     assigned.state = pb.RUNNING
                     assigned.worker_id = request.worker_id
                     assigned.attempt += 1
+                    assigned.execution_attempts.add(number=assigned.attempt,
+                                                    worker_id=assigned.worker_id, state=pb.RUNNING)
                     assigned.deadline_unix_ms = int((now + DEADLINES[job.config.model_type]) * 1000)
                     self.commit([assigned], context=context)
                     worker.request_id, worker.job_id, worker.attempt = (
@@ -235,6 +273,14 @@ class Coordinator(rpc.TrainingServicer):
                 updated.deadline_unix_ms = 0
                 updated.error = request.error
                 updated.state = pb.FAILED if request.error else pb.COMPLETED
+                if updated.submitted_unix_ms:
+                    updated.total_duration_ms = max(0, time.time_ns() // 1_000_000
+                                                    - updated.submitted_unix_ms)
+                if updated.execution_attempts:
+                    attempt = updated.execution_attempts[-1]
+                    attempt.state = updated.state
+                    if request.HasField("duration_ms"):
+                        attempt.duration_ms = request.duration_ms
                 if not request.error:
                     updated.progress = 1
                     updated.metrics_json = request.metrics_json
@@ -320,8 +366,17 @@ def main():
     server.add_insecure_port(f"[::]:{port}")
     stop = threading.Event()
     watcher = threading.Thread(target=service.watch, args=(stop,), daemon=True)
+    report_dir = os.environ.get("EXPERIMENT_DOCS")
+    reporter = None
+    if report_dir:
+        from experiment_log import publish_reports
+
+        reporter = threading.Thread(target=publish_reports, args=(service, Path(report_dir), stop),
+                                    daemon=True)
     server.start()
     watcher.start()
+    if reporter:
+        reporter.start()
     logging.info("Coordinator listening on port %s", port)
     try:
         server.wait_for_termination()
@@ -329,6 +384,8 @@ def main():
         stop.set()
         server.stop(0).wait()
         watcher.join()
+        if reporter:
+            reporter.join(timeout=2)
     return 0
 
 

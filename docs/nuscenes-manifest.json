@@ -1,0 +1,66 @@
+{
+  "inputs": {
+    "classes": [
+      "vehiculo",
+      "peaton",
+      "otros"
+    ],
+    "dataset": "v1.0-mini",
+    "dependencies": {
+      "cachetools": "8.0.5",
+      "cloudpickle": "3.1.3",
+      "contourpy": "1.3.3",
+      "cycler": "0.12.1",
+      "descartes": "1.1.0",
+      "filelock": "3.16.1",
+      "fire": "0.7.1",
+      "fonttools": "4.69.1",
+      "joblib": "1.6.0",
+      "kiwisolver": "1.5.1",
+      "matplotlib": "3.11.2",
+      "narwhals": "2.30.0",
+      "numpy": "1.26.4",
+      "nuscenes-devkit": "1.2.0",
+      "opencv-python-headless": "4.11.0.86",
+      "packaging": "26.4",
+      "parameterized": "0.9.0",
+      "pillow": "11.0.0",
+      "pip": "24.0",
+      "pycocotools": "2.0.11",
+      "pyparsing": "3.3.3",
+      "pyquaternion": "0.9.9",
+      "python-dateutil": "4.0.0",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.17.1",
+      "setuptools": "65.5.1",
+      "shapely": "2.0.7",
+      "termcolor": "3.3.0",
+      "threadpoolctl": "3.8.0",
+      "tqdm": "4.70.1",
+      "tzdata": "2026.6",
+      "wheel": "0.45.1"
+    },
+    "mode": "grouped",
+    "preparer_sha256": "894fb74a4be4423ad977ffa21e9f2b931b0d2d4068e1acfd61457dce3049ad27",
+    "python_version": "3.11.10",
+    "scene_splits": {
+      "2fc3753772e241f2ab2cd16a784cc680": "train",
+      "325cef682f064c55a255f2625c533b75": "train",
+      "6f83169d067343658251f72e1dd17dbc": "train",
+      "bebf5f5b2a674631ab5c88fd1aa9e87a": "train",
+      "c5224b9b454b4ded9b5d2d2634bbda8a": "train",
+      "cc8c0bf57f984915a77078b10eb33198": "train",
+      "d25718445d89453381c659b9c8734939": "val",
+      "de7d80a1f5fb4c3e82ce8a4f213b450a": "val",
+      "e233467e827140efa4b42d2b4c435855": "test",
+      "fcbccedd61424f1b85dcbf8f897f9754": "test"
+    },
+    "schema": 1,
+    "sources_sha256": "29ab9bc639a64de400b21a45a86b7ebd65bc0e126d4e92b0d35dc8235fcad459"
+  },
+  "outputs": {
+    "objetos.csv": "9c550327f225714b6011e7718a7111fab23e3630ef706f7479153d4033f03f4a",
+    "recortes.npy": "7f94a1ddb7a90019f837899dab62fe19d416fcfd96ad0a48f444b8c12553f395",
+    "recortes_labels.npy": "545bc32911ea02b998f7c05048d226e25127cc6811cb7e60cc6527ed9f1c7ee8"
+  }
+}

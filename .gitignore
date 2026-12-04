@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 .env
+docs/experimentos/*/.lock
 data/processed/
 shared/
 .phase1-tools/

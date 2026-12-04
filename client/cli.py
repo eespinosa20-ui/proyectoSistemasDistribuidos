@@ -13,6 +13,8 @@ import grpc
 
 import training_pb2 as pb
 import training_pb2_grpc as rpc
+import experiments
+from experiments import job_record
 
 MODELS = ("linear_regression", "mlp", "cnn")
 TRANSIENT = {grpc.StatusCode.UNAVAILABLE, grpc.StatusCode.DEADLINE_EXCEEDED}
@@ -24,10 +26,10 @@ REFERENCE = {
 }
 
 
-def retry(call, request):
+def retry(call, request, **options):
     for attempt in range(5):
         try:
-            return call(request, timeout=5)
+            return call(request, timeout=5, **options)
         except grpc.RpcError as error:
             if error.code() not in TRANSIENT or attempt == 4:
                 raise
@@ -38,16 +40,6 @@ def config(model, params, data_version, seed):
     return pb.JobConfig(model_type=model, data_version=data_version, seed=seed,
                         hyperparameters={key: json.dumps(value, allow_nan=False)
                                          for key, value in params.items()})
-
-
-def job_record(job):
-    return {"job_id": job.job_id, "model_type": job.config.model_type,
-            "hyperparameters": {key: json.loads(value)
-                                for key, value in job.config.hyperparameters.items()},
-            "state": pb.State.Name(job.state), "epoch": job.epoch, "progress": job.progress,
-            "worker_id": job.worker_id, "attempt": job.attempt,
-            "metrics": json.loads(job.metrics_json) if job.metrics_json else None,
-            "model_path": job.model_path, "error": job.error}
 
 
 def submit(stub, args):
@@ -93,7 +85,8 @@ def baseline(args, jobs):
 
 def distributed(stub, args, jobs):
     start = time.monotonic()
-    submitted = [retry(stub.SubmitJob, config(model, params, args.data_version, args.seed))
+    submitted = [retry(stub.SubmitJob, config(model, params, args.data_version, args.seed),
+                       metadata=(("x-training-reference", "34"),))
                  for model, params in jobs]
     reused = [job.job_id for job in submitted if job.attempt or job.state != pb.PENDING]
     pending = {job.job_id for job in submitted}
@@ -186,6 +179,7 @@ def main():
     bench.add_argument("--data", type=Path, default=Path("data/processed"))
     bench.add_argument("--output", type=Path, default=Path("benchmark"))
     bench.add_argument("--timeout", type=float, default=3600)
+    experiments.add_commands(commands)
     for command in (submission, bench):
         command.add_argument("--seed", type=int, default=42)
         command.add_argument("--data-version", default="mock-v1")
@@ -195,6 +189,14 @@ def main():
     try:
         if args.command == "benchmark":
             return benchmark(args)
+        if args.command == "experiment":
+            def submit_jobs(stub, specification):
+                return submit(stub, argparse.Namespace(**specification))
+
+            def fetch_job(stub, job_id):
+                return job_record(retry(stub.GetJobStatus, pb.JobRef(job_id=job_id)))
+
+            return experiments.run(args, rpc.TrainingStub, submit_jobs, fetch_job, REFERENCE)
         with grpc.insecure_channel(args.address) as channel:
             stub = rpc.TrainingStub(channel)
             result = (submit(stub, args) if args.command == "submit" else
