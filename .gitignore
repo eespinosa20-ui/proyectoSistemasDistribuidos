@@ -15,3 +15,11 @@ shared/
 # Archivos grandes de datasets
 *.npy
 *.npz
+
+nodos.json
+queue.json
+REPORTE_GENERAL.md
+REPORTE_GENERAL.html
+reporte/
+med_*.json
+med_*.csv
