@@ -23,6 +23,43 @@ CHECKPOINTS = Path(os.environ.get("CHECKPOINT_DIR", "/shared/checkpoints"))
 LIMITS = {"linear_regression": 4, "mlp": 2, "cnn": 1}
 TRANSIENT = {grpc.StatusCode.UNAVAILABLE, grpc.StatusCode.DEADLINE_EXCEEDED}
 LOG = logging.getLogger(__name__)
+# Si el coordinador se cae, el canal reintenta conectarse cada vez con mas espera.
+# Estas opciones limitan esa espera a 2 s para que el worker vuelva rapido.
+CHANNEL_OPTIONS = [
+    ("grpc.initial_reconnect_backoff_ms", 500),
+    ("grpc.min_reconnect_backoff_ms", 500),
+    ("grpc.max_reconnect_backoff_ms", 2000),
+]
+# Heartbeats seguidos que pueden fallar antes de abrir un canal nuevo (3 x 2 s = 6 s).
+RESET_AFTER = 3
+
+
+class Link:
+    """Canal con el coordinador que se puede reemplazar si deja de responder."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.channel = grpc.insecure_channel(ADDRESS, options=CHANNEL_OPTIONS)
+        self._stub = rpc.TrainingStub(self.channel)
+
+    @property
+    def stub(self):
+        with self.lock:
+            return self._stub
+
+    def reset(self):
+        with self.lock:
+            old = self.channel
+            self.channel = grpc.insecure_channel(ADDRESS, options=CHANNEL_OPTIONS)
+            self._stub = rpc.TrainingStub(self.channel)
+        # El canal viejo se cierra despues, por si otro hilo todavia lo esta usando.
+        closer = threading.Timer(10, old.close)
+        closer.daemon = True
+        closer.start()
+
+    def close(self):
+        with self.lock:
+            self.channel.close()
 
 
 def retry(call, request, timeout=1):
@@ -45,7 +82,7 @@ def execute():
               "hyperparameters": {key: json.loads(value) for key, value in job.config.hyperparameters.items()}}
     assignment = {"worker_id": job.worker_id, "job_id": job.job_id, "attempt": job.attempt}
     pipelines = {"linear_regression": lineal, "mlp": mlp, "cnn": cnn}
-    with grpc.insecure_channel(ADDRESS) as channel:
+    with grpc.insecure_channel(ADDRESS, options=CHANNEL_OPTIONS) as channel:
         stub = rpc.TrainingStub(channel)
 
         loss_sum = 0.0
@@ -84,9 +121,11 @@ def execute():
         retry(stub.CompleteJob, update)
 
 
-def heartbeat(stub, worker, stop):
+def heartbeat(link, worker, stop):
+    failures = 0
     while not stop.is_set():
         started = time.monotonic()
+        stub = link.stub
         try:
             try:
                 retry(stub.Heartbeat, worker, timeout=0.4)
@@ -94,8 +133,15 @@ def heartbeat(stub, worker, stop):
                 if error.code() != grpc.StatusCode.NOT_FOUND:
                     raise
                 retry(stub.RegisterWorker, worker, timeout=0.75)
+                LOG.info("Registrado con el coordinador como %s", worker.worker_id)
+            failures = 0
         except grpc.RpcError as error:
+            failures += 1
             LOG.warning("Heartbeat: %s", error.code().name)
+            if failures >= RESET_AFTER:
+                LOG.warning("Sin respuesta del coordinador; abriendo un canal nuevo")
+                link.reset()
+                failures = 0
         stop.wait(max(0, 2 - (time.monotonic() - started)))
 
 
@@ -110,7 +156,7 @@ def launch(job):
         LOG.warning("Job %s attempt %s ended: %s", job.job_id, job.attempt, error)
 
 
-def consume(stub, worker, pool):
+def consume(link, worker, pool):
     slots = {model: threading.BoundedSemaphore(limit) for model, limit in LIMITS.items()}
     while True:
         available = [model for model, slot in slots.items() if slot.acquire(blocking=False)]
@@ -119,7 +165,7 @@ def consume(stub, worker, pool):
             continue
         assigned = None
         try:
-            job = retry(stub.RequestJob, pb.Pull(worker_id=worker.worker_id,
+            job = retry(link.stub.RequestJob, pb.Pull(worker_id=worker.worker_id,
                         request_id=uuid.uuid4().hex, model_types=available))
             if job.job_id:
                 model = job.config.model_type
@@ -141,16 +187,17 @@ def main():
     while not all((DATA / name).is_file() for name in ("objetos.csv", "recortes.npy", "recortes_labels.npy")):
         time.sleep(1)
     worker = pb.Worker(worker_id=f"{socket.gethostname()}-{uuid.uuid4().hex[:8]}")
-    with grpc.insecure_channel(ADDRESS) as channel, ThreadPoolExecutor(sum(LIMITS.values())) as pool:
-        stub = rpc.TrainingStub(channel)
+    link = Link()
+    with ThreadPoolExecutor(sum(LIMITS.values())) as pool:
         stop = threading.Event()
-        pulse = threading.Thread(target=heartbeat, args=(stub, worker, stop), daemon=True)
+        pulse = threading.Thread(target=heartbeat, args=(link, worker, stop), daemon=True)
         pulse.start()
         try:
-            consume(stub, worker, pool)
+            consume(link, worker, pool)
         finally:
             stop.set()
             pulse.join()
+            link.close()
 
 
 if __name__ == "__main__":
