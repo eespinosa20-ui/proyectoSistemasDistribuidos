@@ -1,3 +1,14 @@
+# Nombres 
+Fatima Perales González – 333421 
+
+Elizabeth Espinosa Celaya – 333308 
+
+Edith Paz Figueroa – 333370 
+
+David Martínez Molina – 271172 
+
+Ingrid Fernanda García Espino – 333346 
+
 # Servidor distribuido de pipelines de entrenamiento
 
 El coordinador, los workers, el cliente y el dashboard usan Python 3.11. Los workers ejecutan trabajos completos de Ridge/Lasso, MLP y CNN en CPU. MLP y CNN guardan checkpoints por época en el volumen compartido. El coordinador conserva la cola en `/state/queue.json` y reasigna un trabajo cuando su worker supera 6 s sin heartbeat o cuando vence el plazo del modelo. Los plazos son 30 s para regresión lineal, 180 s para MLP y 600 s para CNN.

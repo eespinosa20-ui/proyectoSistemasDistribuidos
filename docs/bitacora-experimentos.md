@@ -2,6 +2,289 @@
 
 Registro automático. Las ejecuciones fuera del benchmark no se clasifican como experimentos propios académicos.
 
+## Entrenamiento individual (1466bed6751aaef3f4a75f42c63c0aeb3c30902d8a839c662a28f14f65b01322)
+
+Estado: **COMPLETED**
+
+### Objetivo
+
+Registrar la ejecución y sus resultados.
+
+### Hipótesis
+
+Sin hipótesis previa registrada.
+
+### Modelo y datos
+
+- Versión de datos: `nuscenes-mini-ce094cf8e7333066f3087cf9cf4b8a9fa5cdd}bee35fd9d188d25e0c486479732`
+- Particiones y categorías: sin manifiesto asociado.
+- `linear_regression`: Ancho, largo, alto, distancia, visibilidad, número de puntos de radar y velocidad. Objetivo: número de puntos LiDAR.
+
+### Resultados
+
+| Job ID | Modelo | Estado | Origen | Semilla | Hiperparámetros enviados | Worker | Validación | Prueba | Tiempo total | Error |
+|---|---|---|---|---:|---|---|---|---|---|---|
+| c9863e857f41cdd86badcba1b261f72d1b40568544a87da00cd30f2d1132badc | linear_regression | COMPLETED | Nuevo | 42 | {} | edb1a7fc5a0c-a355069c | {"r2": -1.377568244934082, "rmse": 149.94475545179964} | {"r2": -0.11816644668579102, "rmse": 190.05319978890122} | 2.396 s | — |
+
+### Intentos
+
+| Job ID | Intento | Worker | Estado | Duración medida en el worker |
+|---|---:|---|---|---|
+| c9863e857f41cdd86badcba1b261f72d1b40568544a87da00cd30f2d1132badc | 1 | edb1a7fc5a0c-a355069c | COMPLETED | 0.426 s |
+
+### Conclusión
+
+**Borrador automático.** No concluyente. Falta una comparación controlada con resultados completos.
+
+## Grid search (037a3f94718b9409bf4f6f5905559b822ab0b604972198bcddcc09fdc6ab1e57)
+
+Estado: **COMPLETED**
+
+### Objetivo
+
+Comparar el desempeño al variar `alpha`, con el mismo modelo, datos y semilla.
+
+### Hipótesis
+
+Sin hipótesis previa registrada. **Interpretación retrospectiva.** El desempeño puede variar al cambiar `alpha`.
+
+### Modelo y datos
+
+- Versión de datos: `nuscenes-mini-ce094cf8e7333066f3087cf9cf4b8a9fa5cddbee35fd9d188d25e0c486479732`
+- Dataset: v1.0-mini
+- Categorías: vehiculo, peaton, otros
+- train (6 escenas): 2fc3753772e241f2ab2cd16a784cc680, 325cef682f064c55a255f2625c533b75, 6f83169d067343658251f72e1dd17dbc, bebf5f5b2a674631ab5c88fd1aa9e87a, c5224b9b454b4ded9b5d2d2634bbda8a, cc8c0bf57f984915a77078b10eb33198
+- val (2 escenas): d25718445d89453381c659b9c8734939, de7d80a1f5fb4c3e82ce8a4f213b450a
+- test (2 escenas): e233467e827140efa4b42d2b4c435855, fcbccedd61424f1b85dcbf8f897f9754
+- `linear_regression`: Ancho, largo, alto, distancia, visibilidad, número de puntos de radar y velocidad. Objetivo: número de puntos LiDAR.
+
+### Resultados
+
+| Job ID | Modelo | Estado | Origen | Semilla | Hiperparámetros enviados | Worker | Validación | Prueba | Tiempo total | Error |
+|---|---|---|---|---:|---|---|---|---|---|---|
+| f88e87410228453e37a2a677ba994c576c4701d34dc168a8a5a9722b36b11f67 | linear_regression | COMPLETED | Nuevo | 123 | {"alpha": 0.01} | ab4d26122ef8-29e5d00c | {"r2": -1.3780736923217773, "rmse": 149.96069146404665} | {"r2": -0.11831951141357422, "rmse": 190.0662199570192} | 10.302 s | — |
+| 0864a46ee47a1522df1778017c4610d4aafb048f5a896dc6004502635a5b640c | linear_regression | COMPLETED | Nuevo | 123 | {"alpha": 0.1} | e742a051c2cd-2e2c4787 | {"r2": -1.3780288696289062, "rmse": 149.95927832665106} | {"r2": -0.11830580234527588, "rmse": 190.06504848669573} | 4.167 s | — |
+| a1000deb710ee69414b18b760a294c287f31ac7b45f50c9c3ff649acd61e260a | linear_regression | COMPLETED | Nuevo | 123 | {"alpha": 1} | ab4d26122ef8-29e5d00c | {"r2": -1.377573013305664, "rmse": 149.94491175928576} | {"r2": -0.11816716194152832, "rmse": 190.05327172598214} | 10.338 s | — |
+| cd2dca01eed8e450411951c543d5dbcf78bf3ab8250b2e6d3866f962b5b0d181 | linear_regression | COMPLETED | Nuevo | 123 | {"alpha": 10} | edb1a7fc5a0c-a355069c | {"r2": -1.3730554580688477, "rmse": 149.8023828457011} | {"r2": -0.11679434776306152, "rmse": 189.93656424580286} | 3.041 s | — |
+
+### Intentos
+
+| Job ID | Intento | Worker | Estado | Duración medida en el worker |
+|---|---:|---|---|---|
+| f88e87410228453e37a2a677ba994c576c4701d34dc168a8a5a9722b36b11f67 | 1 | ab4d26122ef8-29e5d00c | COMPLETED | 0.995 s |
+| 0864a46ee47a1522df1778017c4610d4aafb048f5a896dc6004502635a5b640c | 1 | e742a051c2cd-2e2c4787 | COMPLETED | 0.516 s |
+| a1000deb710ee69414b18b760a294c287f31ac7b45f50c9c3ff649acd61e260a | 1 | ab4d26122ef8-29e5d00c | COMPLETED | 1.017 s |
+| cd2dca01eed8e450411951c543d5dbcf78bf3ab8250b2e6d3866f962b5b0d181 | 1 | edb1a7fc5a0c-a355069c | COMPLETED | 0.849 s |
+
+### Conclusión
+
+**Borrador automático.** En `val`, el mejor rmse observado fue 149.802 con `alpha` = 10. En `test`, el mejor rmse observado fue 189.937 con `alpha` = 10. La comparación se limita a la semilla y los datos registrados.
+
+## Grid search (6cd97e04dd6de241a3a340650ee7361e8c641520c5b3c8486fb9c61ccba44644)
+
+Estado: **COMPLETED**
+
+### Objetivo
+
+Comparar el desempeño al variar `alpha`, con el mismo modelo, datos y semilla.
+
+### Hipótesis
+
+Sin hipótesis previa registrada. **Interpretación retrospectiva.** El desempeño puede variar al cambiar `alpha`.
+
+### Modelo y datos
+
+- Versión de datos: `nuscenes-mini-ce094cf8e7333066f3087cf9cf4b8a9fa5cddbee35fd9d188d25e0c486479732`
+- Dataset: v1.0-mini
+- Categorías: vehiculo, peaton, otros
+- train (6 escenas): 2fc3753772e241f2ab2cd16a784cc680, 325cef682f064c55a255f2625c533b75, 6f83169d067343658251f72e1dd17dbc, bebf5f5b2a674631ab5c88fd1aa9e87a, c5224b9b454b4ded9b5d2d2634bbda8a, cc8c0bf57f984915a77078b10eb33198
+- val (2 escenas): d25718445d89453381c659b9c8734939, de7d80a1f5fb4c3e82ce8a4f213b450a
+- test (2 escenas): e233467e827140efa4b42d2b4c435855, fcbccedd61424f1b85dcbf8f897f9754
+- `linear_regression`: Ancho, largo, alto, distancia, visibilidad, número de puntos de radar y velocidad. Objetivo: número de puntos LiDAR.
+
+### Resultados
+
+| Job ID | Modelo | Estado | Origen | Semilla | Hiperparámetros enviados | Worker | Validación | Prueba | Tiempo total | Error |
+|---|---|---|---|---:|---|---|---|---|---|---|
+| 5a678d4795c714250407b3114613e2841c16cf691939459a932cd8e0fc9fcfea | linear_regression | COMPLETED | Nuevo | 105 | {"alpha": 0.01} | e742a051c2cd-2e2c4787 | {"r2": -1.3780741691589355, "rmse": 149.96071100041502} | {"r2": -0.11831963062286377, "rmse": 190.0662199570192} | 2.946 s | — |
+| 8b7448041040fb1d7eadb014371a78c08f72a5a648b0c03c5400d9d455cc7ac5 | linear_regression | COMPLETED | Nuevo | 105 | {"alpha": 0.1} | ab4d26122ef8-29e5d00c | {"r2": -1.3780276775360107, "rmse": 149.95923925353847} | {"r2": -0.11830568313598633, "rmse": 190.06503821060832} | 6.823 s | — |
+| 379126dd7cdfa44d35f43b4838e939331513f13cf5d706c85dd53a2e3e2ceddc | linear_regression | COMPLETED | Nuevo | 105 | {"alpha": 1} | edb1a7fc5a0c-da1587f6 | {"r2": -1.377568244934082, "rmse": 149.94475545179964} | {"r2": -0.11816644668579102, "rmse": 190.05319978890122} | 2.433 s | — |
+| 27b89cbfbfaa70a5885182021610d6655ec0912d58d35beb9880d09db34dc78b | linear_regression | COMPLETED | Nuevo | 105 | {"alpha": 10} | e742a051c2cd-2e2c4787 | {"r2": -1.3730616569519043, "rmse": 149.80257841572686} | {"r2": -0.11679518222808838, "rmse": 189.93663622705864} | 2.986 s | — |
+
+### Intentos
+
+| Job ID | Intento | Worker | Estado | Duración medida en el worker |
+|---|---:|---|---|---|
+| 5a678d4795c714250407b3114613e2841c16cf691939459a932cd8e0fc9fcfea | 1 | e742a051c2cd-2e2c4787 | COMPLETED | 0.562 s |
+| 8b7448041040fb1d7eadb014371a78c08f72a5a648b0c03c5400d9d455cc7ac5 | 1 | ab4d26122ef8-29e5d00c | COMPLETED | 0.619 s |
+| 379126dd7cdfa44d35f43b4838e939331513f13cf5d706c85dd53a2e3e2ceddc | 1 | edb1a7fc5a0c-da1587f6 | COMPLETED | 0.444 s |
+| 27b89cbfbfaa70a5885182021610d6655ec0912d58d35beb9880d09db34dc78b | 1 | e742a051c2cd-2e2c4787 | COMPLETED | 0.557 s |
+
+### Conclusión
+
+**Borrador automático.** En `val`, el mejor rmse observado fue 149.803 con `alpha` = 10. En `test`, el mejor rmse observado fue 189.937 con `alpha` = 10. La comparación se limita a la semilla y los datos registrados.
+
+## Entrenamiento individual (6651f4e377ed17058941499decd11cc273bf72ad8fa7335a8e06872e829e76a2)
+
+Estado: **COMPLETED**
+
+### Objetivo
+
+Registrar la ejecución y sus resultados.
+
+### Hipótesis
+
+Sin hipótesis previa registrada.
+
+### Modelo y datos
+
+- Versión de datos: `nuscenes-mini-ce094cf8e7333066f3087cf9cf4b8a9fa5cddbee35fd9d188d25e0c486479732`
+- Dataset: v1.0-mini
+- Categorías: vehiculo, peaton, otros
+- train (6 escenas): 2fc3753772e241f2ab2cd16a784cc680, 325cef682f064c55a255f2625c533b75, 6f83169d067343658251f72e1dd17dbc, bebf5f5b2a674631ab5c88fd1aa9e87a, c5224b9b454b4ded9b5d2d2634bbda8a, cc8c0bf57f984915a77078b10eb33198
+- val (2 escenas): d25718445d89453381c659b9c8734939, de7d80a1f5fb4c3e82ce8a4f213b450a
+- test (2 escenas): e233467e827140efa4b42d2b4c435855, fcbccedd61424f1b85dcbf8f897f9754
+- `cnn`: Recortes RGB redimensionados al tamaño del modelo. Objetivo: categoría del objeto.
+
+### Resultados
+
+| Job ID | Modelo | Estado | Origen | Semilla | Hiperparámetros enviados | Worker | Validación | Prueba | Tiempo total | Error |
+|---|---|---|---|---:|---|---|---|---|---|---|
+| 0cbaa358133e002aa5975b835a4bb49fa77e61e1abe2fb78c75f090d2f1a7bd6 | cnn | COMPLETED | Nuevo | 301 | {"epochs": 100} | df30febfcd52-bfbef3c4 | {"accuracy": 0.6081926203877424, "confusion_matrix": [[1473, 225, 115], [575, 388, 254], [76, 8, 84]]} | {"accuracy": 0.7143249931262029, "confusion_matrix": [[1823, 120, 96], [577, 742, 163], [71, 12, 33]]} | 4689.174 s | — |
+
+### Intentos
+
+| Job ID | Intento | Worker | Estado | Duración medida en el worker |
+|---|---:|---|---|---|
+| 0cbaa358133e002aa5975b835a4bb49fa77e61e1abe2fb78c75f090d2f1a7bd6 | 1 | e742a051c2cd-2e2c4787 | REASSIGNED | No registrada |
+| 0cbaa358133e002aa5975b835a4bb49fa77e61e1abe2fb78c75f090d2f1a7bd6 | 2 | edb1a7fc5a0c-af99fdb4 | REASSIGNED | No registrada |
+| 0cbaa358133e002aa5975b835a4bb49fa77e61e1abe2fb78c75f090d2f1a7bd6 | 3 | df30febfcd52-bfbef3c4 | COMPLETED | 94.780 s |
+
+### Conclusión
+
+**Borrador automático.** No concluyente. Falta una comparación controlada con resultados completos.
+
+## Entrenamiento individual (574e3d38439a4c4074160b45a1bff76194ea547e9c750d140e42a399fb218ee2)
+
+Estado: **COMPLETED**
+
+### Objetivo
+
+Registrar la ejecución y sus resultados.
+
+### Hipótesis
+
+Sin hipótesis previa registrada.
+
+### Modelo y datos
+
+- Versión de datos: `nuscenes-mini-ce094cf8e7333066f3087cf9cf4b8a9fa5cddbee35fd9d188d25e0c486479732`
+- Dataset: v1.0-mini
+- Categorías: vehiculo, peaton, otros
+- train (6 escenas): 2fc3753772e241f2ab2cd16a784cc680, 325cef682f064c55a255f2625c533b75, 6f83169d067343658251f72e1dd17dbc, bebf5f5b2a674631ab5c88fd1aa9e87a, c5224b9b454b4ded9b5d2d2634bbda8a, cc8c0bf57f984915a77078b10eb33198
+- val (2 escenas): d25718445d89453381c659b9c8734939, de7d80a1f5fb4c3e82ce8a4f213b450a
+- test (2 escenas): e233467e827140efa4b42d2b4c435855, fcbccedd61424f1b85dcbf8f897f9754
+- `cnn`: Recortes RGB redimensionados al tamaño del modelo. Objetivo: categoría del objeto.
+
+### Resultados
+
+| Job ID | Modelo | Estado | Origen | Semilla | Hiperparámetros enviados | Worker | Validación | Prueba | Tiempo total | Error |
+|---|---|---|---|---:|---|---|---|---|---|---|
+| b3f034ee64ce1eb0b2c58c1dd35146bd5833629e806a67a9cf13a7dcd7549a87 | cnn | COMPLETED | Nuevo | 502 | {"epochs": 100} | 5c71c8084970-73d47e5f | {"accuracy": 0.5678549093183239, "confusion_matrix": [[1603, 46, 164], [779, 152, 286], [105, 2, 61]]} | {"accuracy": 0.6549353863073962, "confusion_matrix": [[1896, 43, 100], [786, 450, 246], [73, 7, 36]]} | 470774.536 s | — |
+
+### Intentos
+
+| Job ID | Intento | Worker | Estado | Duración medida en el worker |
+|---|---:|---|---|---|
+| b3f034ee64ce1eb0b2c58c1dd35146bd5833629e806a67a9cf13a7dcd7549a87 | 1 | df30febfcd52-bfbef3c4 | REASSIGNED | No registrada |
+| b3f034ee64ce1eb0b2c58c1dd35146bd5833629e806a67a9cf13a7dcd7549a87 | 2 | edb1a7fc5a0c-6b5e62ed | REASSIGNED | No registrada |
+| b3f034ee64ce1eb0b2c58c1dd35146bd5833629e806a67a9cf13a7dcd7549a87 | 3 | ab4d26122ef8-dc0ed04e | REASSIGNED | No registrada |
+| b3f034ee64ce1eb0b2c58c1dd35146bd5833629e806a67a9cf13a7dcd7549a87 | 4 | ab4d26122ef8-dc0ed04e | REASSIGNED | No registrada |
+| b3f034ee64ce1eb0b2c58c1dd35146bd5833629e806a67a9cf13a7dcd7549a87 | 5 | 5c71c8084970-73d47e5f | COMPLETED | 198.688 s |
+
+### Conclusión
+
+**Borrador automático.** No concluyente. Falta una comparación controlada con resultados completos.
+
+## Entrenamiento individual (75c34e93f5514a6c37feab46855bf91915a0752166422dab631c60507a0544cd)
+
+Estado: **COMPLETED**
+
+### Objetivo
+
+Registrar la ejecución y sus resultados.
+
+### Hipótesis
+
+Sin hipótesis previa registrada.
+
+### Modelo y datos
+
+- Versión de datos: `nuscenes-mini-ce094cf8e7333066f3087cf9cf4b8a9fa5cddbee35fd9d188d25e0c486479732`
+- Dataset: v1.0-mini
+- Categorías: vehiculo, peaton, otros
+- train (6 escenas): 2fc3753772e241f2ab2cd16a784cc680, 325cef682f064c55a255f2625c533b75, 6f83169d067343658251f72e1dd17dbc, bebf5f5b2a674631ab5c88fd1aa9e87a, c5224b9b454b4ded9b5d2d2634bbda8a, cc8c0bf57f984915a77078b10eb33198
+- val (2 escenas): d25718445d89453381c659b9c8734939, de7d80a1f5fb4c3e82ce8a4f213b450a
+- test (2 escenas): e233467e827140efa4b42d2b4c435855, fcbccedd61424f1b85dcbf8f897f9754
+- `linear_regression`: Ancho, largo, alto, distancia, visibilidad, número de puntos de radar y velocidad. Objetivo: número de puntos LiDAR.
+
+### Resultados
+
+| Job ID | Modelo | Estado | Origen | Semilla | Hiperparámetros enviados | Worker | Validación | Prueba | Tiempo total | Error |
+|---|---|---|---|---:|---|---|---|---|---|---|
+| f22a0c1f9b1ff79a09285a5ee0312af23b2499889412b1c0284fd34a1f1f19f3 | linear_regression | COMPLETED | Nuevo | 1201 | {} | 5b4d72c1da76-27d62152 | {"r2": -1.377573013305664, "rmse": 149.94491175928576} | {"r2": -0.11816716194152832, "rmse": 190.05327172598214} | 8.020 s | — |
+
+### Intentos
+
+| Job ID | Intento | Worker | Estado | Duración medida en el worker |
+|---|---:|---|---|---|
+| f22a0c1f9b1ff79a09285a5ee0312af23b2499889412b1c0284fd34a1f1f19f3 | 1 | 5b4d72c1da76-27d62152 | COMPLETED | 1.117 s |
+
+### Conclusión
+
+**Borrador automático.** No concluyente. Falta una comparación controlada con resultados completos.
+
+## Entrenamiento individual (dafea9511642884202291319ab942f167f7b710d49fa51c98229713a30bbeee4)
+
+Estado: **COMPLETED**
+
+### Objetivo
+
+Registrar la ejecución y sus resultados.
+
+### Hipótesis
+
+Sin hipótesis previa registrada.
+
+### Modelo y datos
+
+- Versión de datos: `nuscenes-mini-ce094cf8e7333066f3087cf9cf4b8a9fa5cddbee35fd9d188d25e0c486479732`
+- Dataset: v1.0-mini
+- Categorías: vehiculo, peaton, otros
+- train (6 escenas): 2fc3753772e241f2ab2cd16a784cc680, 325cef682f064c55a255f2625c533b75, 6f83169d067343658251f72e1dd17dbc, bebf5f5b2a674631ab5c88fd1aa9e87a, c5224b9b454b4ded9b5d2d2634bbda8a, cc8c0bf57f984915a77078b10eb33198
+- val (2 escenas): d25718445d89453381c659b9c8734939, de7d80a1f5fb4c3e82ce8a4f213b450a
+- test (2 escenas): e233467e827140efa4b42d2b4c435855, fcbccedd61424f1b85dcbf8f897f9754
+- `cnn`: Recortes RGB redimensionados al tamaño del modelo. Objetivo: categoría del objeto.
+
+### Resultados
+
+| Job ID | Modelo | Estado | Origen | Semilla | Hiperparámetros enviados | Worker | Validación | Prueba | Tiempo total | Error |
+|---|---|---|---|---:|---|---|---|---|---|---|
+| 3b25ef8966e05c7e609b841165261aa3f756db531af9a680c3dbdf628c11e284 | cnn | COMPLETED | Nuevo | 1301 | {"epochs": 100} | 5c71c8084970-73d47e5f | {"accuracy": 0.6382113821138211, "confusion_matrix": [[1550, 188, 75], [639, 426, 152], [87, 16, 65]]} | {"accuracy": 0.7638163321418752, "confusion_matrix": [[1868, 123, 48], [566, 876, 40], [72, 10, 34]]} | 924.606 s | — |
+
+### Intentos
+
+| Job ID | Intento | Worker | Estado | Duración medida en el worker |
+|---|---:|---|---|---|
+| 3b25ef8966e05c7e609b841165261aa3f756db531af9a680c3dbdf628c11e284 | 1 | 5b4d72c1da76-27d62152 | REASSIGNED | No registrada |
+| 3b25ef8966e05c7e609b841165261aa3f756db531af9a680c3dbdf628c11e284 | 2 | 5c71c8084970-73d47e5f | REASSIGNED | No registrada |
+| 3b25ef8966e05c7e609b841165261aa3f756db531af9a680c3dbdf628c11e284 | 3 | ff2ac690520a-40aafd99 | REASSIGNED | No registrada |
+| 3b25ef8966e05c7e609b841165261aa3f756db531af9a680c3dbdf628c11e284 | 4 | 5c71c8084970-73d47e5f | COMPLETED | 104.355 s |
+
+### Conclusión
+
+**Borrador automático.** No concluyente. Falta una comparación controlada con resultados completos.
+
 ## Trabajo histórico (agrupación original desconocida) (historico-001207c2c25a1a3c67a7fa0a52cb765d78c491b7c8ee94ebba7b087e5f386a45)
 
 Estado: **COMPLETED**
